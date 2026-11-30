@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -13,7 +15,6 @@ class LeftDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Mengamati perubahan status login.
     final isLoggedIn = context.watch<AuthState>().isLoggedIn;
 
     return Drawer(
@@ -36,7 +37,10 @@ class LeftDrawer extends StatelessWidget {
                 SizedBox(height: 10),
                 Text(
                   'Explore personal projects and experiences!',
-                  style: TextStyle(fontSize: 15, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -55,8 +59,12 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Project'),
-            onTap: () {
+            onTap: () async {
               Navigator.pop(context);
+
+              final loggedIn = await ensureLoggedIn(context);
+
+              if (!loggedIn || !context.mounted) return;
 
               Navigator.push(
                 context,
@@ -67,9 +75,25 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
 
-          // Navigasi Add Experience (Protected)
+          // Navigasi My Experiences
           ListTile(
             leading: const Icon(Icons.work_outline),
+            title: const Text('My Experiences'),
+            onTap: () {
+              Navigator.pop(context);
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ExperienceListPage(),
+                ),
+              );
+            },
+          ),
+
+          // Navigasi Add Experience
+          ListTile(
+            leading: const Icon(Icons.add_business_outlined),
             title: const Text('Add Experience'),
             onTap: () async {
               Navigator.pop(context);
@@ -99,7 +123,9 @@ class LeftDrawer extends StatelessWidget {
 
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                  MaterialPageRoute(
+                    builder: (context) => const LoginScreen(),
+                  ),
                 );
               },
             )
@@ -116,7 +142,9 @@ class LeftDrawer extends StatelessWidget {
                   if (!context.mounted) return;
 
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Logout gagal: $error')),
+                    SnackBar(
+                      content: Text('Logout gagal: $error'),
+                    ),
                   );
                 }
               },

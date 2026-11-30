@@ -1,4 +1,10 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 
 class ExperienceFormPage extends StatefulWidget {
@@ -11,24 +17,30 @@ class ExperienceFormPage extends StatefulWidget {
 class _ExperienceFormPageState extends State<ExperienceFormPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _companyController = TextEditingController();
+  final TextEditingController _companyController =
+      TextEditingController();
 
-  final TextEditingController _positionController = TextEditingController();
+  final TextEditingController _positionController =
+      TextEditingController();
 
-  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _descriptionController =
+      TextEditingController();
 
   DateTime? _startDate;
   DateTime? _endDate;
 
-  String _experienceType = 'Internship';
+  bool _isLoading = false;
 
-  final List<String> _experienceTypes = [
-    'Internship',
-    'Work',
-    'Organization',
-    'Volunteer',
-    'Other',
-  ];
+  String _experienceType = 'internship';
+
+  final Map<String, String> _experienceTypes = {
+    'Internship': 'internship',
+    'Research': 'research',
+    'Volunteer': 'volunteer',
+    'Part-time': 'part-time',
+    'Full-time': 'full-time',
+    'Freelance': 'freelance',
+  };
 
   @override
   void dispose() {
@@ -38,7 +50,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     super.dispose();
   }
 
-  // Format tanggal menjadi DD/MM/YYYY
   String _formatDate(DateTime? date) {
     if (date == null) return '';
 
@@ -47,7 +58,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         '${date.year}';
   }
 
-  // Memilih tanggal mulai
   Future<void> _selectStartDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -60,7 +70,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       setState(() {
         _startDate = picked;
 
-        // Hapus tanggal selesai jika lebih awal
         if (_endDate != null && _endDate!.isBefore(picked)) {
           _endDate = null;
         }
@@ -68,7 +77,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     }
   }
 
-  // Memilih tanggal selesai
   Future<void> _selectEndDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -84,46 +92,77 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     }
   }
 
-  // Menampilkan ringkasan pengalaman
-  void _showSummary() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Pengalaman Berhasil Disimpan!'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Nama Perusahaan/Organisasi: '
-                  '${_companyController.text}',
-                ),
-                const SizedBox(height: 8),
-                Text('Posisi: ${_positionController.text}'),
-                const SizedBox(height: 8),
-                Text('Jenis: $_experienceType'),
-                const SizedBox(height: 8),
-                Text('Tanggal Mulai: ${_formatDate(_startDate)}'),
-                const SizedBox(height: 8),
-                Text('Tanggal Selesai: ${_formatDate(_endDate)}'),
-                const SizedBox(height: 8),
-                Text('Deskripsi: ${_descriptionController.text}'),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
+  // POST: Menyimpan Experience ke Django.
+  Future<void> _saveExperience() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final authState = Provider.of<AuthState>(
+      context,
+      listen: false,
     );
+
+    final token = authState.token;
+
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Silakan login terlebih dahulu.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final experience = Experience(
+        id: '',
+        title: '${_positionController.text.trim()} - '
+            '${_companyController.text.trim()}',
+        description: _descriptionController.text.trim(),
+        category: _experienceType,
+        thumbnail: null,
+        startedAt: _startDate!,
+        endedAt: _endDate,
+      );
+
+      final apiClient = ApiClient();
+
+      await apiClient.createExperience(
+        experience,
+        token: token,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Experience berhasil disimpan ke Django!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan Experience: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -161,7 +200,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
-              // Posisi atau jabatan
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
@@ -180,7 +218,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
-              // Jenis pengalaman
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: DropdownButtonFormField<String>(
@@ -189,10 +226,10 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     labelText: 'Jenis Pengalaman',
                     border: OutlineInputBorder(),
                   ),
-                  items: _experienceTypes.map((type) {
+                  items: _experienceTypes.entries.map((entry) {
                     return DropdownMenuItem<String>(
-                      value: type,
-                      child: Text(type),
+                      value: entry.value,
+                      child: Text(entry.key),
                     );
                   }).toList(),
                   onChanged: (value) {
@@ -205,7 +242,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
-              // Tanggal mulai
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: FormField<DateTime>(
@@ -228,7 +264,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                           field.didChange(_startDate);
                         },
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               _startDate == null
@@ -244,7 +281,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
-              // Tanggal selesai
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: FormField<DateTime>(
@@ -253,7 +289,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       return 'Tanggal selesai harus dipilih!';
                     }
 
-                    if (_startDate != null && _endDate!.isBefore(_startDate!)) {
+                    if (_startDate != null &&
+                        _endDate!.isBefore(_startDate!)) {
                       return 'Tanggal selesai tidak boleh sebelum tanggal mulai!';
                     }
 
@@ -272,7 +309,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                           field.didChange(_endDate);
                         },
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               _endDate == null
@@ -288,7 +326,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
-              // Deskripsi pengalaman
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
@@ -309,18 +346,15 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 ),
               ),
 
-              // Tombol Simpan
               Align(
                 alignment: Alignment.center,
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        _showSummary();
-                      }
-                    },
-                    child: const Text('Simpan Pengalaman'),
+                    onPressed: _isLoading ? null : _saveExperience,
+                    child: _isLoading
+                        ? const CircularProgressIndicator()
+                        : const Text('Simpan Pengalaman'),
                   ),
                 ),
               ),
