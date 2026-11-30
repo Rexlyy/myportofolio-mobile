@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:myportofolio_mobile/models/experience.dart';
@@ -42,10 +41,7 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
 
   Widget _buildExperienceCard(Experience experience) {
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -53,17 +49,12 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
           children: [
             Text(
               experience.title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 8),
 
-            Chip(
-              label: Text(experience.category),
-            ),
+            Chip(label: Text(experience.category)),
 
             const SizedBox(height: 8),
 
@@ -101,9 +92,7 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
         builder: (context, snapshot) {
           // Loading
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           // Error
@@ -148,15 +137,9 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
               child: ListView(
                 children: const [
                   SizedBox(height: 180),
-                  Icon(
-                    Icons.work_off_outlined,
-                    size: 60,
-                    color: Colors.grey,
-                  ),
+                  Icon(Icons.work_off_outlined, size: 60, color: Colors.grey),
                   SizedBox(height: 16),
-                  Center(
-                    child: Text('Belum ada Experience.'),
-                  ),
+                  Center(child: Text('Belum ada Experience.')),
                 ],
               ),
             );
@@ -177,4 +160,3 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
     );
   }
 }
-  

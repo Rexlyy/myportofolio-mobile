@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -62,14 +61,10 @@ class ApiClient {
       final List<dynamic> data = jsonDecode(response.body);
 
       return data
-          .map(
-            (item) => Experience.fromJson(item as Map<String, dynamic>),
-          )
+          .map((item) => Experience.fromJson(item as Map<String, dynamic>))
           .toList();
     } else {
-      throw Exception(
-        'Failed to load experiences: ${response.statusCode}',
-      );
+      throw Exception('Failed to load experiences: ${response.statusCode}');
     }
   }
 
@@ -105,10 +100,7 @@ class ApiClient {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
       },
-      body: jsonEncode({
-        'username': username,
-        'password': password,
-      }),
+      body: jsonEncode({'username': username, 'password': password}),
     );
 
     if (response.statusCode == 200) {
@@ -123,10 +115,7 @@ class ApiClient {
   Future<void> logout({required String token}) async {
     final response = await http.post(
       Uri.parse('$baseUrl/api/v1/auth/logout/'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Token $token',
-      },
+      headers: {'Accept': 'application/json', 'Authorization': 'Token $token'},
     );
 
     if (response.statusCode != 200 && response.statusCode != 204) {

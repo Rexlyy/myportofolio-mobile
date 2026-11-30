@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,14 +16,11 @@ class ExperienceFormPage extends StatefulWidget {
 class _ExperienceFormPageState extends State<ExperienceFormPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _companyController =
-      TextEditingController();
+  final TextEditingController _companyController = TextEditingController();
 
-  final TextEditingController _positionController =
-      TextEditingController();
+  final TextEditingController _positionController = TextEditingController();
 
-  final TextEditingController _descriptionController =
-      TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
 
   DateTime? _startDate;
   DateTime? _endDate;
@@ -98,18 +94,13 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       return;
     }
 
-    final authState = Provider.of<AuthState>(
-      context,
-      listen: false,
-    );
+    final authState = Provider.of<AuthState>(context, listen: false);
 
     final token = authState.token;
 
     if (token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Silakan login terlebih dahulu.'),
-        ),
+        const SnackBar(content: Text('Silakan login terlebih dahulu.')),
       );
       return;
     }
@@ -121,7 +112,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     try {
       final experience = Experience(
         id: '',
-        title: '${_positionController.text.trim()} - '
+        title:
+            '${_positionController.text.trim()} - '
             '${_companyController.text.trim()}',
         description: _descriptionController.text.trim(),
         category: _experienceType,
@@ -132,10 +124,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
       final apiClient = ApiClient();
 
-      await apiClient.createExperience(
-        experience,
-        token: token,
-      );
+      await apiClient.createExperience(experience, token: token);
 
       if (!mounted) return;
 
@@ -264,8 +253,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                           field.didChange(_startDate);
                         },
                         child: Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               _startDate == null
@@ -289,8 +277,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       return 'Tanggal selesai harus dipilih!';
                     }
 
-                    if (_startDate != null &&
-                        _endDate!.isBefore(_startDate!)) {
+                    if (_startDate != null && _endDate!.isBefore(_startDate!)) {
                       return 'Tanggal selesai tidak boleh sebelum tanggal mulai!';
                     }
 
@@ -309,8 +296,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                           field.didChange(_endDate);
                         },
                         child: Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               _endDate == null
